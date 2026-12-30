@@ -3,137 +3,336 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Gang</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <title>The Gang - Official</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4b0082;
+            --bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --text: #d19cff;
+            --white: #ffffff;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            background-color: #050505; color: #d19cff; font-family: 'Cinzel', serif;
-            overflow-x: hidden; min-height: 100vh; display: flex; justify-content: center;
-            align-items: flex-start; padding-top: 60px;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 60px;
+            position: relative;
         }
+
+        /* Canvas para o efeito hacker */
+        #hacker-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15; /* Sutil para não atrapalhar a leitura */
+        }
+
+        /* --- INTRO ANIMATION --- */
         #intro-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999;
-            pointer-events: none; background: black; display: flex; justify-content: center;
-            align-items: center; animation: removeOverlay 0.5s ease-in 5s forwards;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 9999;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease-in-out;
         }
-        @keyframes removeOverlay { to { opacity: 0; visibility: hidden; } }
-        .lights-container { position: absolute; width: 100%; height: 100%; opacity: 1; }
-        .light-beam {
-            position: absolute;
-            background: radial-gradient(circle, rgba(138, 43, 226, 0.9) 0%, transparent 70%);
-            filter: blur(20px); opacity: 0; animation: flicker 0.1s infinite alternate;
+
+        .intro-text {
+            font-family: 'Cinzel', serif;
+            font-size: 4rem;
+            color: var(--white);
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            position: relative;
+            white-space: nowrap;
+            text-shadow: 0 0 10px var(--primary), 2px 2px 0px var(--secondary);
         }
-        @keyframes flicker {
-            0% { opacity: 0.2; transform: scale(0.9); }
-            100% { opacity: 1; transform: scale(1.1); }
+
+        /* Cursor piscando */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 4rem;
+            background-color: var(--primary);
+            margin-left: 10px;
+            animation: blink 0.5s infinite;
+            vertical-align: middle;
         }
-        .flash-white {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: white; opacity: 0; z-index: 100;
-            animation: flashEffect 1s ease-in-out 4s forwards;
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
         }
-        @keyframes flashEffect {
-            0% { opacity: 0; } 10% { opacity: 1; }
-            100% { opacity: 0; visibility: hidden; }
+
+        #intro-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
         }
+
+        /* --- MAIN CONTENT --- */
         .container {
-            text-align: center; padding: 20px; width: 100%; max-width: 1400px;
-            opacity: 0; animation: fadeInContent 1s ease-in 4.8s forwards;
-            position: relative; z-index: 10;
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 1400px;
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease-out;
         }
-        @keyframes fadeInContent { to { opacity: 1; } }
+
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         h1 {
-            font-size: 4rem; margin-bottom: 60px; letter-spacing: 5px; text-transform: uppercase;
-            color: #fff; text-shadow: 0 0 10px #8a2be2, 0 0 20px #4b0082, 0 0 40px #8a2be2;
-            cursor: pointer; transition: all 0.3s; user-select: none;
+            font-size: 4rem;
+            margin-bottom: 60px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 20px var(--secondary);
+            position: relative;
+            display: inline-block;
         }
-        h1:hover { text-shadow: 0 0 20px #fff, 0 0 60px #8a2be2; transform: scale(1.05); }
+
+        h1:hover {
+            text-shadow: 0 0 30px var(--primary), 0 0 60px var(--secondary);
+            transform: scale(1.02);
+        }
+
+        /* Linha roxa embaixo do titulo */
+        h1::after {
+            content: '';
+            display: block;
+            width: 100%; /* Ocupa toda a largura do texto */
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 15px auto 0;
+            box-shadow: 0 0 10px var(--primary);
+            opacity: 0.8;
+        }
+
         .members-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 30px;
             justify-items: center;
         }
-        .member-card { cursor: pointer; transition: all 0.3s ease; width: 100%; max-width: 260px; }
-        .member-card:hover { transform: translateY(-15px) scale(1.05); }
+
+        .member-card {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            max-width: 260px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 15px;
+            padding: 1px;
+            background: linear-gradient(45deg, transparent, var(--primary), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .member-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.3);
+            border-color: var(--primary);
+        }
+
+        .member-card:hover::before {
+            opacity: 1;
+        }
+
         .photo-circle {
-            width: 160px; height: 160px; border-radius: 50%; border: 3px solid #8a2be2;
-            padding: 3px; margin-bottom: 15px; background: #000; box-shadow: 0 0 25px #8a2be2;
-            overflow: hidden; display: flex; justify-content: center; align-items: center;
-            margin-left: auto; margin-right: auto; position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            margin: 0 auto 15px;
+            background: #000;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
         }
-        .photo-circle::after {
-            content: ''; position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px;
-            border-radius: 50%; background: radial-gradient(circle, transparent 60%, #8a2be2 100%);
-            opacity: 0.5; animation: pulseBorder 2s infinite alternate;
-        }
-        @keyframes pulseBorder {
-            0% { opacity: 0.3; transform: scale(0.95); }
-            100% { opacity: 0.8; transform: scale(1.05); }
-        }
+
         .photo-circle img {
-            width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-            border: 1px solid #4b0082; z-index: 2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: transform 0.5s ease;
         }
+
+        .member-card:hover .photo-circle img {
+            transform: scale(1.1);
+        }
+
         .member-name {
-            font-weight: 700; font-size: 1.3rem; color: #d19cff; text-transform: uppercase;
-            letter-spacing: 1px; text-shadow: 0 0 5px #8a2be2;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--white);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px var(--secondary);
         }
+
+        /* --- MODAL --- */
         #bio-modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.95); z-index: 2000; justify-content: center;
-            align-items: center; flex-direction: column; backdrop-filter: blur(8px);
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(15px);
         }
+
         .modal-content {
-            background: #0a0a0a; border: 2px solid #8a2be2; padding: 30px; border-radius: 10px;
-            max-width: 450px; text-align: center; position: relative;
-            box-shadow: 0 0 60px rgba(138, 43, 226, 0.6); animation: popIn 0.3s ease-out;
+            background: #0a0a0a;
+            border: 1px solid var(--primary);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 80px rgba(138, 43, 226, 0.4);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
+
         @keyframes popIn {
             from { transform: scale(0.8); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
+
         .close-btn {
-            position: absolute; top: 10px; right: 15px; font-size: 24px;
-            cursor: pointer; color: #8a2be2; font-weight: bold;
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--primary);
+            font-weight: bold;
+            transition: color 0.2s;
         }
-        .close-btn:hover { color: white; }
+
+        .close-btn:hover { color: var(--white); }
+
         .bio-text {
-            font-size: 1.1rem; line-height: 1.5; margin-top: 15px;
-            color: #ddd; font-family: sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-top: 20px;
+            color: #ccc;
+            font-weight: 300;
         }
+
+        /* --- SPOTIFY --- */
         #spotify-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.95); z-index: 2500; justify-content: center;
-            align-items: center; flex-direction: column; backdrop-filter: blur(10px);
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 2500;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
         }
+
         .spotify-container {
-            width: 350px; height: 500px; background: #121212; border: 2px solid #8a2be2;
-            border-radius: 10px; box-shadow: 0 0 50px rgba(138, 43, 226, 0.5);
-            padding: 10px; position: relative;
+            width: 350px;
+            height: 500px;
+            background: #121212;
+            border: 1px solid var(--primary);
+            border-radius: 15px;
+            box-shadow: 0 0 60px rgba(138, 43, 226, 0.3);
+            padding: 10px;
+            position: relative;
         }
+
         .close-music-btn {
-            position: absolute; top: -15px; right: -15px; background: #8a2be2; color: white;
-            border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-            font-weight: bold; font-size: 18px; z-index: 10; box-shadow: 0 0 10px #000;
+            position: absolute;
+            top: -15px; right: -15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 20px;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            transition: transform 0.2s;
         }
-        iframe { width: 100%; height: 100%; border: none; }
+
+        .close-music-btn:hover { transform: scale(1.1); }
+        iframe { width: 100%; height: 100%; border: none; border-radius: 10px; }
+
+        /* --- RESPONSIVE --- */
         @media (max-width: 1200px) {
             .members-grid { grid-template-columns: repeat(3, 1fr); }
         }
         @media (max-width: 768px) {
             .members-grid { grid-template-columns: repeat(2, 1fr); }
             h1 { font-size: 2.5rem; }
+            .intro-text { font-size: 2rem; }
+            .cursor { height: 2rem; }
         }
     </style>
 </head>
 <body>
+    <!-- Intro Overlay -->
     <div id="intro-overlay">
-        <div class="lights-container" id="lightsContainer"></div>
-        <div class="flash-white"></div>
+        <div class="intro-text" id="typing-text"></div><div class="cursor"></div>
     </div>
-    <div class="container">
+
+    <!-- Hacker Background Canvas -->
+    <canvas id="hacker-canvas"></canvas>
+
+    <div class="container" id="mainContent">
         <h1 onclick="toggleSpotify()">The Gang</h1>
         <div class="members-grid">
             <!-- Noel -->
@@ -173,46 +372,113 @@
             </div>
         </div>
     </div>
+
     <div id="bio-modal" onclick="closeBio(event)">
         <div class="modal-content">
             <span class="close-btn" onclick="closeBio(event)">&times;</span>
-            <h2 id="modal-name" style="margin-bottom: 15px; color: #8a2be2;"></h2>
+            <h2 id="modal-name" style="margin-bottom: 15px; color: var(--primary); font-family: 'Cinzel', serif;"></h2>
             <p id="modal-bio" class="bio-text"></p>
         </div>
     </div>
+
     <div id="spotify-overlay" onclick="closeSpotify(event)">
         <div class="spotify-container" onclick="event.stopPropagation()">
             <button class="close-music-btn" onclick="toggleSpotify()">&times;</button>
             <iframe src="https://open.spotify.com/embed/track/2pCV8pBFL34UpCGuPnvnTP?utm_source=generator&theme=0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
     </div>
+
     <script>
-        const lightsContainer = document.getElementById('lightsContainer');
-        for (let i = 0; i < 30; i++) {
-            let light = document.createElement('div');
-            light.className = 'light-beam';
-            light.style.left = Math.random() * 100 + '%';
-            light.style.top = Math.random() * 100 + '%';
-            light.style.width = (Math.random() * 100 + 50) + 'px';
-            light.style.height = (Math.random() * 100 + 50) + 'px';
-            light.style.animationDelay = (Math.random() * 0.5) + 's';
-            light.style.animationDuration = (Math.random() * 0.2 + 0.05) + 's';
-            lightsContainer.appendChild(light);
+        // Typing Effect Logic
+        const typingText = document.getElementById('typing-text');
+        const introOverlay = document.getElementById('intro-overlay');
+        const mainContent = document.getElementById('mainContent');
+        const fullText = "THE GANG";
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < fullText.length) {
+                typingText.innerHTML += fullText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 150); // Velocidade da digitação
+            } else {
+                // Quando terminar de escrever, espera um pouco e abre o site
+                setTimeout(() => {
+                    introOverlay.classList.add('fade-out');
+                    mainContent.classList.add('visible');
+                    
+                    // Remove overlay after fade out
+                    setTimeout(() => {
+                        introOverlay.style.display = 'none';
+                    }, 1000);
+                }, 500);
+            }
         }
+
+        window.addEventListener('load', () => {
+            typeWriter();
+        });
+
+        // Hacker Background Logic
+        const canvas = document.getElementById('hacker-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const characters = katakana.split('');
+
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+
+        const drops = [];
+        for(let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)'; // Fade effect
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#8a2be2'; // Purple color
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++) {
+                const text = characters[Math.floor(Math.random() * characters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(draw, 33);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
         function showBio(name, bio) {
             document.getElementById('modal-name').innerText = name;
             document.getElementById('modal-bio').innerText = bio;
             document.getElementById('bio-modal').style.display = 'flex';
         }
+
         function closeBio(e) {
             if (e.target.id === 'bio-modal' || e.target.className === 'close-btn') {
                 document.getElementById('bio-modal').style.display = 'none';
             }
         }
+
         function toggleSpotify() {
             const overlay = document.getElementById('spotify-overlay');
             overlay.style.display = overlay.style.display === 'flex' ? 'none' : 'flex';
         }
+
         function closeSpotify(e) {
             if (e.target.id === 'spotify-overlay') {
                 document.getElementById('spotify-overlay').style.display = 'none';
