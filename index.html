@@ -16,7 +16,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
         body {
             background-color: var(--bg);
             color: var(--text);
@@ -37,7 +37,6 @@
             width: 100%; height: 100%;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.15; /* Sutil para não atrapalhar a leitura */
         }
 
         /* --- INTRO ANIMATION --- */
@@ -240,6 +239,27 @@
             position: relative;
             box-shadow: 0 0 80px rgba(138, 43, 226, 0.4);
             animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Fundo estilo galáxia/nebulosa no modal */
+        .galaxy-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #2e004f 0%, #000000 70%);
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Canvas das estrelas no modal */
+        #modal-stars-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
         }
 
         @keyframes popIn {
@@ -255,16 +275,31 @@
             color: var(--primary);
             font-weight: bold;
             transition: color 0.2s;
+            z-index: 10;
         }
 
         .close-btn:hover { color: var(--white); }
 
         .bio-text {
-            font-size: 1rem;
+            font-size: 1.1rem;
             line-height: 1.6;
             margin-top: 20px;
-            color: #ccc;
+            color: #fff;
             font-weight: 300;
+            min-height: 60px; /* Reserva espaço para evitar pulos */
+            text-shadow: 0 0 8px var(--primary), 0 0 15px var(--secondary); /* Efeito Neon Roxo */
+            font-family: 'Courier New', monospace; /* Fonte mais técnica para digitação */
+        }
+
+        /* Cursor de digitação na bio */
+        .bio-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background-color: var(--primary);
+            margin-left: 5px;
+            animation: blink 0.5s infinite;
+            vertical-align: text-bottom;
         }
 
         /* --- SPOTIFY --- */
@@ -342,7 +377,7 @@
             </div>
             <!-- Nalu -->
             <div class="member-card" onclick="showBio('Nalu', 'Mestre da coleta de informações estratégicas.')">
-                <div class="photo-circle"><img src="https://i.postimg.cc/J4rscZwN/IMG-6742.jpg" alt="Nalu"></div>
+                <div class="photo-circle"><img src="https://i.postimg.cc/XJxrW2R1/9c8346f6a10b3cbe6033fa33ca898aca.gif" alt="Nalu"></div>
                 <div class="member-name">Nalu</div>
             </div>
             <!-- Dizeko -->
@@ -375,8 +410,10 @@
 
     <div id="bio-modal" onclick="closeBio(event)">
         <div class="modal-content">
+            <div class="galaxy-bg"></div>
+            <canvas id="modal-stars-canvas"></canvas>
             <span class="close-btn" onclick="closeBio(event)">&times;</span>
-            <h2 id="modal-name" style="margin-bottom: 15px; color: var(--primary); font-family: 'Cinzel', serif;"></h2>
+            <h2 id="modal-name" style="margin-bottom: 15px; color: var(--primary); font-family: 'Cinzel', serif; text-shadow: 0 0 10px var(--primary);"></h2>
             <p id="modal-bio" class="bio-text"></p>
         </div>
     </div>
@@ -384,12 +421,12 @@
     <div id="spotify-overlay" onclick="closeSpotify(event)">
         <div class="spotify-container" onclick="event.stopPropagation()">
             <button class="close-music-btn" onclick="toggleSpotify()">&times;</button>
-            <iframe src="https://open.spotify.com/embed/track/2pCV8pBFL34UpCGuPnvnTP?utm_source=generator&theme=0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            <iframe src="https://open.spotify.com/embed/track/02xhLoVqpGmOqvolgrwM8w?utm_source=generator&theme=0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
     </div>
 
     <script>
-        // Typing Effect Logic
+        // Typing Effect Logic (Intro)
         const typingText = document.getElementById('typing-text');
         const introOverlay = document.getElementById('intro-overlay');
         const mainContent = document.getElementById('mainContent');
@@ -400,14 +437,11 @@
             if (charIndex < fullText.length) {
                 typingText.innerHTML += fullText.charAt(charIndex);
                 charIndex++;
-                setTimeout(typeWriter, 150); // Velocidade da digitação
+                setTimeout(typeWriter, 150); 
             } else {
-                // Quando terminar de escrever, espera um pouco e abre o site
                 setTimeout(() => {
                     introOverlay.classList.add('fade-out');
                     mainContent.classList.add('visible');
-                    
-                    // Remove overlay after fade out
                     setTimeout(() => {
                         introOverlay.style.display = 'none';
                     }, 1000);
@@ -426,10 +460,10 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
-        const characters = katakana.split('');
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%".#{}[]|\\^_';
+        const characters = chars.split('');
 
-        const fontSize = 14;
+        const fontSize = 16;
         const columns = canvas.width / fontSize;
 
         const drops = [];
@@ -438,10 +472,10 @@
         }
 
         function draw() {
-            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)'; // Fade effect
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = '#8a2be2'; // Purple color
+            ctx.fillStyle = '#8a2be2';
             ctx.font = fontSize + 'px monospace';
 
             for(let i = 0; i < drops.length; i++) {
@@ -462,15 +496,79 @@
             canvas.height = window.innerHeight;
         });
 
+        // Modal Galaxy & Typing Logic
+        const modalCanvas = document.getElementById('modal-stars-canvas');
+        const mCtx = modalCanvas.getContext('2d');
+        let stars = [];
+        let starInterval;
+
+        function initModalStars() {
+            // Ajusta tamanho do canvas ao modal
+            const rect = document.querySelector('.modal-content').getBoundingClientRect();
+            modalCanvas.width = rect.width || 450;
+            modalCanvas.height = rect.height || 400;
+            
+            stars = [];
+            for(let i=0; i<100; i++) {
+                stars.push({
+                    x: Math.random() * modalCanvas.width,
+                    y: Math.random() * modalCanvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5 + 0.1
+                });
+            }
+            
+            if(starInterval) clearInterval(starInterval);
+            starInterval = setInterval(() => {
+                mCtx.clearRect(0,0, modalCanvas.width, modalCanvas.height);
+                mCtx.fillStyle = '#fff';
+                stars.forEach(star => {
+                    mCtx.beginPath();
+                    mCtx.arc(star.x, star.y, star.size, 0, Math.PI*2);
+                    mCtx.fill();
+                    star.y -= star.speed;
+                    if(star.y < 0) star.y = modalCanvas.height;
+                });
+            }, 50);
+        }
+
+        let bioTypingInterval;
+
         function showBio(name, bio) {
-            document.getElementById('modal-name').innerText = name;
-            document.getElementById('modal-bio').innerText = bio;
+            // Limpa estado anterior
+            const bioElement = document.getElementById('modal-bio');
+            const nameElement = document.getElementById('modal-name');
+            
+            bioElement.innerHTML = '<span class="bio-cursor"></span>';
+            nameElement.innerText = name;
+            
             document.getElementById('bio-modal').style.display = 'flex';
+            
+            // Inicializa estrelas
+            initModalStars();
+
+            // Efeito de digitação
+            let i = 0;
+            bioElement.innerHTML = ''; // Limpa tudo
+            
+            if(bioTypingInterval) clearInterval(bioTypingInterval);
+            
+            bioTypingInterval = setInterval(() => {
+                if (i < bio.length) {
+                    bioElement.innerHTML = bio.substring(0, i+1) + '<span class="bio-cursor"></span>';
+                    i++;
+                } else {
+                    clearInterval(bioTypingInterval);
+                    // Remove cursor após terminar ou mantém piscando? Vamos manter piscando como estilo hacker.
+                }
+            }, 30); // Velocidade da digitação
         }
 
         function closeBio(e) {
             if (e.target.id === 'bio-modal' || e.target.className === 'close-btn') {
                 document.getElementById('bio-modal').style.display = 'none';
+                if(starInterval) clearInterval(starInterval);
+                if(bioTypingInterval) clearInterval(bioTypingInterval);
             }
         }
 
